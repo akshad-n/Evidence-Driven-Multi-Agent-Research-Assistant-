@@ -43,7 +43,9 @@ def extract_evidence(
     research_question: str,
     papers: List[Dict[str, Any]],
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     """
     Agent 4 – Evidence Agent:
@@ -56,7 +58,7 @@ def extract_evidence(
 
     citation_map = generate_citation_map(papers)
     if llm is None:
-        llm = get_llm(demo_mode=demo_mode)
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
 
     # Format papers as context for the agent
     paper_context_blocks = []

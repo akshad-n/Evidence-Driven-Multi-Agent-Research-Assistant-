@@ -15,7 +15,9 @@ def planner_node(state: ResearchState) -> Dict[str, Any]:
     try:
         plan = plan_research(
             research_question=state["research_question"],
-            demo_mode=state.get("demo_mode", False)
+            demo_mode=state.get("demo_mode", False),
+            provider=state.get("llm_provider"),
+            model_name=state.get("model_name")
         )
         return {
             "research_tasks": plan.get("tasks", []),
@@ -66,7 +68,9 @@ def analyzer_node(state: ResearchState) -> Dict[str, Any]:
     try:
         analyses = analyze_papers(
             papers=state.get("papers", []),
-            demo_mode=state.get("demo_mode", False)
+            demo_mode=state.get("demo_mode", False),
+            provider=state.get("llm_provider"),
+            model_name=state.get("model_name")
         )
         return {"paper_analysis": analyses}
     except Exception as e:
@@ -84,7 +88,9 @@ def evidence_node(state: ResearchState) -> Dict[str, Any]:
         evidence_items = extract_evidence(
             research_question=state["research_question"],
             papers=papers,
-            demo_mode=state.get("demo_mode", False)
+            demo_mode=state.get("demo_mode", False),
+            provider=state.get("llm_provider"),
+            model_name=state.get("model_name")
         )
         citations = generate_citation_map(papers)
         return {
@@ -107,7 +113,9 @@ def critic_node(state: ResearchState) -> Dict[str, Any]:
             research_question=state["research_question"],
             evidence_items=state.get("evidence", []),
             paper_analyses=state.get("paper_analysis", []),
-            demo_mode=state.get("demo_mode", False)
+            demo_mode=state.get("demo_mode", False),
+            provider=state.get("llm_provider"),
+            model_name=state.get("model_name")
         )
         return {
             "critic_results": audit,
@@ -147,7 +155,9 @@ def report_node(state: ResearchState) -> Dict[str, Any]:
             evidence=state.get("evidence", []),
             contradictions=state.get("contradictions", []),
             research_gaps=state.get("research_gaps", []),
-            demo_mode=state.get("demo_mode", False)
+            demo_mode=state.get("demo_mode", False),
+            provider=state.get("llm_provider"),
+            model_name=state.get("model_name")
         )
         return {"final_report": report_md}
     except Exception as e:

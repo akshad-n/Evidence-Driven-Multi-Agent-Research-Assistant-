@@ -26,7 +26,9 @@ def audit_research(
     evidence_items: List[Dict[str, Any]],
     paper_analyses: List[Dict[str, Any]],
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Agent 5 – Critic Agent:
@@ -36,7 +38,7 @@ def audit_research(
     logger.info(f"Critic Agent started auditing {len(evidence_items)} evidence items and {len(paper_analyses)} paper analyses.")
     
     if llm is None:
-        llm = get_llm(demo_mode=demo_mode)
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
 
     evidence_str = json.dumps(evidence_items, indent=2)
     analyses_str = json.dumps(paper_analyses, indent=2)

@@ -25,7 +25,9 @@ def load_analyzer_prompt() -> str:
 def analyze_single_paper(
     paper: Dict[str, Any],
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Analyzes an individual paper to extract structured methodological and empirical details.
@@ -37,7 +39,7 @@ def analyze_single_paper(
     content = paper.get("abstract", "") or paper.get("content", "")
 
     if llm is None:
-        llm = get_llm(demo_mode=demo_mode)
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
 
     template = load_analyzer_prompt()
     prompt = (
@@ -92,17 +94,27 @@ def analyze_single_paper(
 def analyze_papers(
     papers: List[Dict[str, Any]],
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     """
     Agent 3 – Paper Analysis Agent:
     Iterates over collected papers and generates structured empirical breakdowns.
     """
     logger.info(f"Paper Analysis Agent started for {len(papers)} papers.")
+    if llm is None:
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
     analyses: List[Dict[str, Any]] = []
 
     for p in papers:
-        analysis = analyze_single_paper(p, llm=llm, demo_mode=demo_mode)
+        analysis = analyze_single_paper(
+            p,
+            llm=llm,
+            demo_mode=demo_mode,
+            provider=provider,
+            model_name=model_name
+        )
         analyses.append(analysis)
 
     logger.info(f"Paper Analysis Agent completed {len(analyses)} analyses.")

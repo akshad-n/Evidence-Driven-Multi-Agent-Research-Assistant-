@@ -24,7 +24,9 @@ def load_prompt_template() -> str:
 def plan_research(
     research_question: str,
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Agent 1 – Research Planner:
@@ -33,7 +35,7 @@ def plan_research(
     logger.info(f"Research Planner started for question: '{research_question}'")
     
     if llm is None:
-        llm = get_llm(demo_mode=demo_mode)
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
 
     template = load_prompt_template()
     prompt = f"{template}\n\nQuestion: {research_question}"

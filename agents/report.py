@@ -26,7 +26,9 @@ def generate_report(
     contradictions: List[Dict[str, Any]],
     research_gaps: List[Dict[str, Any]],
     llm: Optional[Any] = None,
-    demo_mode: bool = False
+    demo_mode: bool = False,
+    provider: Optional[str] = None,
+    model_name: Optional[str] = None
 ) -> str:
     """
     Agent 6 – Report Generator:
@@ -36,7 +38,7 @@ def generate_report(
     logger.info("Report Generator started synthesizing final research report.")
     
     if llm is None:
-        llm = get_llm(demo_mode=demo_mode)
+        llm = get_llm(demo_mode=demo_mode, provider=provider, model_name=model_name)
 
     # Build reference list
     references_list = []

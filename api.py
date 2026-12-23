@@ -1,3 +1,4 @@
+import json
 import uuid
 from typing import Dict, Any, List, Optional
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query
@@ -75,7 +76,10 @@ def api_search_sources(req: SearchRequest):
         queries=req.queries,
         max_papers=req.max_papers,
         include_web=req.include_web,
-        demo_mode=req.demo_mode
+        demo_mode=req.demo_mode,
+        year_min=req.year_min,
+        year_max=req.year_max,
+        sources=req.sources
     )
 
 @app.post("/api/research/execute")
@@ -123,12 +127,13 @@ def api_execute_research(req: ResearchExecutionRequest):
             )
             db.merge(session)
 
+            paper_id_by_title: Dict[str, int] = {}
             for p in final_state.get("papers", []):
-                authors_str = str(p.get("authors", []))
+                title = p.get("title", "")
                 paper_obj = Paper(
                     session_id=session_id,
-                    title=p.get("title", ""),
-                    authors=authors_str,
+                    title=title,
+                    authors=json.dumps(p.get("authors", [])),
                     year=p.get("year"),
                     abstract=p.get("abstract", ""),
                     url=p.get("url", ""),
@@ -136,6 +141,76 @@ def api_execute_research(req: ResearchExecutionRequest):
                     source=p.get("source", "")
                 )
                 db.add(paper_obj)
+                db.flush()
+                if title:
+                    paper_id_by_title[title] = paper_obj.id
+
+            for a in final_state.get("paper_analysis", []):
+                paper_title = a.get("paper", "")
+                analysis_obj = PaperAnalysis(
+                    session_id=session_id,
+                    paper_id=paper_id_by_title.get(paper_title),
+                    paper_title=paper_title,
+                    method=a.get("method", "Not specified in source"),
+                    dataset=a.get("dataset", "Not specified in source"),
+                    model=a.get("model", "Not specified in source"),
+                    results=a.get("results", "Not specified in source"),
+                    advantages=a.get("advantages", "Not specified in source"),
+                    limitations=a.get("limitations", "Not specified in source"),
+                    future_work=a.get("future_work", "Not specified in source"),
+                    key_findings=json.dumps(a.get("key_findings", []))
+                )
+                db.add(analysis_obj)
+
+            audit_status_by_claim = {
+                item.get("claim", ""): item.get("status", "verified")
+                for item in final_state.get("critic_results", {}).get("audit_results", [])
+                if isinstance(item, dict)
+            }
+            for e in final_state.get("evidence", []):
+                claim = e.get("claim", "")
+                ev_obj = EvidenceItem(
+                    session_id=session_id,
+                    claim=claim,
+                    evidence=e.get("evidence", ""),
+                    source_title=e.get("source_title", ""),
+                    source_url=e.get("source_url", ""),
+                    doi=e.get("doi", ""),
+                    page=str(e.get("page", "Not available")),
+                    section=str(e.get("section", "Not available")),
+                    confidence=float(e.get("confidence", 0.9)),
+                    verification_status=audit_status_by_claim.get(claim, "verified")
+                )
+                db.add(ev_obj)
+
+            for title, cdata in final_state.get("citations", {}).items():
+                cit_obj = CitationItem(
+                    session_id=session_id,
+                    paper_id=paper_id_by_title.get(title),
+                    citation_text=cdata.get("citation_text", ""),
+                    marker=cdata.get("marker", "[1]")
+                )
+                db.add(cit_obj)
+
+            for c in final_state.get("contradictions", []):
+                cont_obj = ContradictionItem(
+                    session_id=session_id,
+                    finding_a=c.get("finding_a", ""),
+                    source_a=c.get("source_a", ""),
+                    finding_b=c.get("finding_b", ""),
+                    source_b=c.get("source_b", ""),
+                    explanation=c.get("explanation", "")
+                )
+                db.add(cont_obj)
+
+            for g in final_state.get("research_gaps", []):
+                gap_obj = ResearchGapItem(
+                    session_id=session_id,
+                    gap=g.get("gap", ""),
+                    supporting_papers=json.dumps(g.get("supporting_papers", [])),
+                    reason=g.get("reason", "")
+                )
+                db.add(gap_obj)
 
             if final_state.get("final_report"):
                 rep_obj = ReportItem(

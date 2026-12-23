@@ -136,8 +136,8 @@ Unlike standard conversational AI systems that hallucinate citations, **Evidenti
 
 ### Step 1: Clone Repository & Create Virtual Environment
 ```bash
-git clone https://github.com/your-username/evidentia-ai.git
-cd evidentia-ai
+git clone https://github.com/akshad-n/Evidence-Driven-Multi-Agent-Research-Assistant-.git
+cd Evidence-Driven-Multi-Agent-Research-Assistant-
 
 python -m venv venv
 # On Windows:
@@ -217,14 +217,16 @@ API Documentation (Swagger UI) is available at: `http://localhost:8000/docs`.
 
 ## 7. Automated Evaluation Benchmark
 
-An evaluation script is included to measure empirical performance across **35 diverse research questions**:
+An evaluation script is included to run automated pipeline checks across **35 sample research questions** (executed in offline **Demo Mode**, `demo_mode=True`).
 
 Run the evaluation:
 ```bash
 python evaluate.py
 ```
 
-### Evaluation Metrics & Summary Statistics
+### Demo-Mode Pipeline Check Summary
+> **Note:** These metrics run with `demo_mode=True` against local benchmark papers and template responses. They measure structural pipeline completeness (non-empty abstracts, populated citation fields, question-keyword overlap, and presence of all 13 report sections) — **not** live LLM accuracy or human-graded research quality.
+
 ```text
 =======================================================
            EVIDENTIA AI EVALUATION SUMMARY             
@@ -243,7 +245,7 @@ Results are saved to `evaluation_results.csv`.
 
 ## 8. Running Automated Tests
 
-Run the full pytest suite (18 unit and integration tests):
+Run the full pytest suite (21 unit and integration tests across 7 modules):
 ```bash
 python -m pytest tests/ -v
 ```
@@ -254,6 +256,7 @@ Test coverage includes:
 - `test_rag.py`: PDF text loading, chunk splitting, deterministic embeddings, ChromaDB vector search.
 - `test_evidence.py`: Structured paper analysis, evidence extraction, formal citation mapping.
 - `test_critic.py`: Critic claim verification, contradiction detection, research gaps, 13-section report generation.
+- `test_pdf_and_citations.py`: ReportLab PDF generation, BibTeX formatting, author parsing.
 - `test_workflow.py`: End-to-end multi-agent LangGraph workflow execution.
 
 ---
@@ -293,7 +296,8 @@ docker compose down
 
 - Support for FAISS and Qdrant vector backends.
 - PDF figure and table image extraction using vision-language models.
-- Direct Zotero and Mendeley library export (`.bib` / BibTeX).
+- Direct Zotero and Mendeley library sync via API (beyond `.bib` export).
+- Live LLM-as-a-judge and human-graded evaluation benchmark (complementing the offline demo-mode checks).
 - Real-time WebSocket streaming of agent thoughts to the UI.
 
 ---
